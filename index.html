@@ -935,7 +935,7 @@ function randomAccessories(covered) {
     else if (chance(0.25)) out.push(...leftRight('hair clips'));
     else if (chance(0.2)) out.push(...leftRight('flower'));
   }
-  if (!covered && chance(0.35)) out.push(...leftRight('earring', rand(2)));
+  if (!covered && !headphones && chance(0.35)) out.push(...leftRight('earring', rand(2)));
   if (!covered && chance(0.1)) out.push(...leftRight('hearing aid'));
   if (chance(0.15)) out.push(pick('necklace'));
   if (chance(0.1) && !out.some(i => ACCESSORIES[i].name === 'glasses')) out.push(pick('eyepatch', rand(2)));
