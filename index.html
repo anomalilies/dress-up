@@ -693,12 +693,12 @@ const ACCESSORIES = [
   { name: 'right hearing aid', behind: 'fringe', crop: [115, 91, 22] },
   { name: 'right hearing aid', behind: 'fringe', crop: [115, 91, 22] },
   { name: 'right hearing aid', behind: 'fringe', crop: [115, 91, 22] },
-  { name: 'eyepatch', behind: 'fringe', crop: [75, 81, 95] },
-  { name: 'eyepatch', behind: 'fringe', crop: [75, 81, 95] },
-  { name: 'eyepatch', behind: 'fringe', crop: [75, 81, 95] },
-  { name: 'eyepatch', behind: 'fringe', crop: [75, 81, 95] },
-  { name: 'eyepatch', behind: 'fringe', crop: [75, 81, 95] },
-  { name: 'eyepatch', behind: 'fringe', crop: [75, 81, 95] },
+  { name: 'eyepatch', behind: 'sideHair', crop: [75, 81, 95] },
+  { name: 'eyepatch', behind: 'sideHair', crop: [75, 81, 95] },
+  { name: 'eyepatch', behind: 'sideHair', crop: [75, 81, 95] },
+  { name: 'eyepatch', behind: 'sideHair', crop: [75, 81, 95] },
+  { name: 'eyepatch', behind: 'sideHair', crop: [75, 81, 95] },
+  { name: 'eyepatch', behind: 'sideHair', crop: [75, 81, 95] },
 ];
 
 /* ---------- Rules: how the choices in each list are arranged ---------- */
@@ -798,7 +798,18 @@ function onBlackHair(a) {
 const ON_BLACK = ART.accessories.map((s, i) =>
   ACCESSORIES[i].name.endsWith('hair clips') && s.includes('url(#d)') && s.includes('fill="#000"')
     ? uri(s.replaceAll('stroke="#000"', 'stroke="#fff"')) : null);
-const accessoryPicture = (a, i) => PLAIN_BLACK[i] && (!onBlackHair(a) || (isEarWear(i) && darkSkin(worn.face))) ? PLAIN_BLACK[i]
+// Over a hijab the eyepatch has shorter straps: left white, dithered, black, then right.
+const HIJAB_PATCHES = [
+"<svg width=\"1200\" height=\"1440\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 150 180\"><path d=\"M40.44,72.89v19.52c0,.48.1.94.27,1.36h.01c.34.83.99,1.49,1.8,1.85.44.21.94.32,1.45.32h23.63c1.95,0,3.53-1.58,3.53-3.53v-19.52c0-1.95-1.58-3.53-3.53-3.53h-23.63c-.92,0-1.77.36-2.4.93-.63.59-1.05,1.41-1.11,2.32C40.44,72.7,40.44,72.8,40.44,72.89Z\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"71.13\" y1=\"72.9\" x2=\"107.24\" y2=\"72.9\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"71.13\" y1=\"92.42\" x2=\"104.57\" y2=\"92.42\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>",
+"<svg width=\"1200\" height=\"1440\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 150 180\"><defs><pattern id=\"d\" width=\"1.3\" height=\"1.3\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"1.3\" height=\"1.3\" fill=\"#fff\"/><circle cx=\"0.65\" cy=\"0.65\" r=\"0.33\"/><\/pattern><\/defs><path d=\"M40.44,72.89v19.52c0,.48.1.94.27,1.36h.01c.34.83.99,1.49,1.8,1.85.44.21.94.32,1.45.32h23.63c1.95,0,3.53-1.58,3.53-3.53v-19.52c0-1.95-1.58-3.53-3.53-3.53h-23.63c-.92,0-1.77.36-2.4.93-.63.59-1.05,1.41-1.11,2.32C40.44,72.7,40.44,72.8,40.44,72.89Z\" fill=\"url(#d)\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"71.13\" y1=\"72.9\" x2=\"107.24\" y2=\"72.9\" fill=\"url(#d)\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"71.13\" y1=\"92.42\" x2=\"104.57\" y2=\"92.42\" fill=\"url(#d)\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>",
+"<svg width=\"1200\" height=\"1440\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 150 180\"><path d=\"M40.44,72.89v19.52c0,.48.1.94.27,1.36h.01c.34.83.99,1.49,1.8,1.85.44.21.94.32,1.45.32h23.63c1.95,0,3.53-1.58,3.53-3.53v-19.52c0-1.95-1.58-3.53-3.53-3.53h-23.63c-.92,0-1.77.36-2.4.93-.63.59-1.05,1.41-1.11,2.32C40.44,72.7,40.44,72.8,40.44,72.89Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"71.13\" y1=\"72.9\" x2=\"107.24\" y2=\"72.9\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"71.13\" y1=\"92.42\" x2=\"104.57\" y2=\"92.42\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>",
+"<svg width=\"1200\" height=\"1440\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 150 180\"><path d=\"M109.18,72.89v19.52c0,.48-.1.94-.27,1.36h0c-.35.83-1,1.49-1.81,1.85-.44.21-.94.32-1.45.32h-23.63c-1.95,0-3.53-1.58-3.53-3.53v-19.52c0-1.95,1.58-3.53,3.53-3.53h23.63c.92,0,1.77.36,2.4.93.63.59,1.05,1.41,1.11,2.32C109.18,72.7,109.18,72.8,109.18,72.89Z\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"78.5\" y1=\"72.9\" x2=\"42.39\" y2=\"72.9\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"78.5\" y1=\"92.42\" x2=\"45.06\" y2=\"92.42\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>",
+"<svg width=\"1200\" height=\"1440\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 150 180\"><defs><pattern id=\"d\" width=\"1.3\" height=\"1.3\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"1.3\" height=\"1.3\" fill=\"#fff\"/><circle cx=\"0.65\" cy=\"0.65\" r=\"0.33\"/><\/pattern><\/defs><path d=\"M109.18,72.89v19.52c0,.48-.1.94-.27,1.36h0c-.35.83-1,1.49-1.81,1.85-.44.21-.94.32-1.45.32h-23.63c-1.95,0-3.53-1.58-3.53-3.53v-19.52c0-1.95,1.58-3.53,3.53-3.53h23.63c.92,0,1.77.36,2.4.93.63.59,1.05,1.41,1.11,2.32C109.18,72.7,109.18,72.8,109.18,72.89Z\" fill=\"url(#d)\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"78.5\" y1=\"72.9\" x2=\"42.39\" y2=\"72.9\" fill=\"url(#d)\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"78.5\" y1=\"92.42\" x2=\"45.06\" y2=\"92.42\" fill=\"url(#d)\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>",
+"<svg width=\"1200\" height=\"1440\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 150 180\"><path d=\"M109.18,72.89v19.52c0,.48-.1.94-.27,1.36h0c-.35.83-1,1.49-1.81,1.85-.44.21-.94.32-1.45.32h-23.63c-1.95,0-3.53-1.58-3.53-3.53v-19.52c0-1.95,1.58-3.53,3.53-3.53h23.63c.92,0,1.77.36,2.4.93.63.59,1.05,1.41,1.11,2.32C109.18,72.7,109.18,72.8,109.18,72.89Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"78.5\" y1=\"72.9\" x2=\"42.39\" y2=\"72.9\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"78.5\" y1=\"92.42\" x2=\"45.06\" y2=\"92.42\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>",
+].map(uri);
+const firstPatch = ACCESSORIES.findIndex(a => a.name === 'eyepatch');
+
+const accessoryPicture = (a, i) => a.name === 'eyepatch' && hijab() ? HIJAB_PATCHES[i - firstPatch] : PLAIN_BLACK[i] && (!onBlackHair(a) || (isEarWear(i) && darkSkin(worn.face))) ? PLAIN_BLACK[i]
   : ON_BLACK[i] && onBlackHair(a) ? ON_BLACK[i] : PICS.accessories[i];
 
 function character() {
