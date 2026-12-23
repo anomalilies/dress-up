@@ -730,9 +730,9 @@ const overShoes = i => i % 3 === 1;
 const underDress = i => i % 7 === 6;
 
 // The worn accessories that sit at one point in the stack, in list order.
-// Hats sit higher over back hair or a hijab so they cover its arc. HAT_LIFT is in art units (of 180).
+// Hats sit higher over back hair so they cover its arc. HAT_LIFT is in art units (of 180).
 const HAT_LIFT = 6;
-const lifted = a => a.name === 'hat' && (worn.backHair !== undefined || hijab())
+const lifted = a => a.name === 'hat' && worn.backHair !== undefined
   ? ` style="transform:translateY(-${HAT_LIFT / 1.8}%)"` : '';
 const accessoriesAt = layer => ACCESSORIES.map((a, i) => a.behind === layer && worn.accessories?.includes(i)
   ? `<img alt="" src="${accessoryPicture(a, i)}"${lifted(a)}>` : '').join('');
