@@ -43,7 +43,7 @@ button:disabled{opacity:.5}
 .label{display:block;width:calc(var(--w)*var(--k,1));height:calc(var(--h)*var(--k,1));background:currentColor;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;pointer-events:none}
 #tiles{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(3,210px);grid-auto-rows:140px;gap:10px;align-content:start}
 #tiles button{position:relative;height:140px;padding:4px;border-color:#b9b9b9;touch-action:pan-y}
-.lr{position:absolute;left:10px;top:6px;font:700 22px/1 system-ui,sans-serif;color:#ff7dbc;pointer-events:none}
+.lr{position:absolute;left:10px;top:8px;color:#ff7dbc;pointer-events:none}
 #tiles button.on .lr{color:#fff}
 #tiles button.on{background:#ff7dbc;border-color:#ff7dbc}
 .thumb{display:block;position:relative;height:100%;aspect-ratio:1;overflow:hidden;pointer-events:none}
@@ -869,6 +869,11 @@ function thumb(i) {
 
 const isWorn = i => tab === 'accessories' ? !!worn.accessories?.includes(i) : worn[tab] === i;
 
+// The L and R on left and right accessories.
+const LR = {
+  l: { w: 10, h: 14, u: 'data:image/svg+xml,%3Csvg%20width%3D%2210%22%20height%3D%2214%22%20viewBox%3D%220%200%2010%2014%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%0A%3Cpath%20d%3D%22M1.88796%2013.28C0.847962%2013.28%20-3.80278e-05%2012.432%20-3.80278e-05%2011.392V1.79198C-3.80278e-05%200.79998%200.799962%20-2.00272e-05%201.79196%20-2.00272e-05C2.76796%20-2.00272e-05%203.56796%200.79998%203.56796%201.79198V9.79198C3.56796%209.83998%203.61596%209.88798%203.66396%209.88798H7.85596C8.78396%209.88798%209.55196%2010.656%209.55196%2011.584C9.55196%2012.512%208.78396%2013.28%207.85596%2013.28H1.88796Z%22%20fill%3D%22%23FF7DBC%22/%3E%0A%3C/svg%3E' },
+  r: { w: 11, h: 14, u: 'data:image/svg+xml,%3Csvg%20width%3D%2211%22%20height%3D%2214%22%20viewBox%3D%220%200%2011%2014%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%0A%3Cpath%20d%3D%22M1.75996%2013.28C0.783962%2013.28%20-3.80278e-05%2012.496%20-3.80278e-05%2011.52V1.88798C-3.80278e-05%200.84798%200.847962%20-2.00272e-05%201.88796%20-2.00272e-05H4.75196C8.33596%20-2.00272e-05%2010.352%201.48798%2010.352%204.81598C10.352%206.43198%209.93596%207.59998%208.67196%208.60798C8.62396%208.63998%208.60796%208.70398%208.63996%208.75198L9.66396%2010.736C10.096%2011.568%209.77596%2012.608%208.92796%2013.04C8.09596%2013.456%207.07196%2013.152%206.63996%2012.304L5.34396%209.69598C5.31196%209.64798%205.26396%209.61598%205.19996%209.61598C5.07196%209.63198%204.94396%209.63198%204.75196%209.63198H3.61596C3.56796%209.63198%203.51996%209.67998%203.51996%209.72798V11.52C3.51996%2012.496%202.73596%2013.28%201.75996%2013.28ZM4.70396%206.60798C5.99996%206.60798%206.71996%206.11198%206.71996%204.81598C6.71996%203.51998%205.99996%203.02398%204.70396%203.02398H3.61596C3.56796%203.02398%203.51996%203.07198%203.51996%203.11998V6.51198C3.51996%206.55998%203.56796%206.60798%203.61596%206.60798H4.70396Z%22%20fill%3D%22%23FF7DBC%22/%3E%0A%3C/svg%3E' },
+};
 const lettering = l => `<span class="label" style="--w:${l.w}px;--h:${l.h}px;--m:url(${l.u})"></span>`;
 
 function draw() {
@@ -885,7 +890,7 @@ function draw() {
   const off = HAIR.includes(tab) && hijab() ? 'disabled' : '';
   const blocked = i => off || (tab === 'accessories' && ((hijab() && hijabBlocks(i)) || clashes(i)) ? 'disabled' : '');
   $('tiles').innerHTML = PICS[tab].map((_, i) => !fits(tab, i) ? '' :
-    `<button data-i="${i}" aria-label="${tab} ${i + 1}" class="${isWorn(i) ? 'on' : ''}" ${blocked(i)}>${thumb(i)}${tab === 'accessories' && /^(left|right)/.test(ACCESSORIES[i].name) ? `<span class="lr">${ACCESSORIES[i].name[0].toUpperCase()}</span>` : ''}</button>`).join('');
+    `<button data-i="${i}" aria-label="${tab} ${i + 1}" class="${isWorn(i) ? 'on' : ''}" ${blocked(i)}>${thumb(i)}${tab === 'accessories' && /^(left|right)/.test(ACCESSORIES[i].name) ? `<span class="lr">${lettering(LR[ACCESSORIES[i].name[0]])}</span>` : ''}</button>`).join('');
 }
 
 /* ---------- Choosing ---------- */
