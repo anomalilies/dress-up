@@ -884,6 +884,22 @@ const DOTTED_SHOULDERS = [2, 3].map(n => img(uri(ART.body[n]
 const dottedArms = w => (w.arms >= 16 && w.arms < 24) || w.arms >= 32;
 const showShirt = w => !dottedArms(w) && w.body >= 2 && w.arms >= 8 && (w.tops !== undefined || w.dresses !== undefined);
 
+// The coily fringe curls up at the sides and leaves the open tops of the pointed side hair
+// showing, and a gap above the others. These carry side hair on up behind the fringe, one per shade.
+const PATTERN = ART.sideHair[4].match(/<pattern.*?<\/pattern>/)[0];
+// Two outlines: straight and wavy side hair end flat, pointed side hair ends on a slant.
+// The right side is mirrored number by number, so the dots still line up with the hair's.
+const mirrorPath = d => d.replace(/([\d.]+),/g, (_, x) => (149.63 - x).toFixed(2) + ',');
+const sidePatch = (d, edge) => ['#fff', 'url(#d)', '#000'].map(fill => img(uri(
+  '<svg width="1200" height="1440" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 180">' + PATTERN +
+  [s => s, mirrorPath].map(side => `<path fill="${fill}" d="${side(d)}"/>` +
+    (edge ? `<path fill="none" stroke="#000" stroke-width="1" stroke-linecap="round" d="${side(edge)}"/>` : '')).join('') +
+  '</svg>')));
+const FLAT_TOPS = sidePatch('M30,61.5L30,57L39.4,57L39.4,61.5Z');
+const SLANT_TOPS = sidePatch('M29.12,68.6L30.4,60L36,56.5L41.75,61L41.6,61.5Z', 'M29.12,68.47Q29.3,64 30.4,60');
+const sideTop = () => worn.fringe % 15 !== 14 || worn.sideHair === undefined ? ''
+  : (worn.sideHair % 3 === 1 ? SLANT_TOPS : FLAT_TOPS)[Math.floor(worn.sideHair / 3)];
+
 function layerPicture(id) {
   const i = worn[id];
   if (i === undefined || (id === 'socks' && overShoes(i))) return '';
@@ -893,7 +909,7 @@ function layerPicture(id) {
   // under a fringe with white curl lines, so the head outline doesn't cut across them
   const head = id === 'fringe' && !noHeadLine() ? HEADLINE : '';
   const under = head && ART.fringe[i].includes('stroke="#fff"');
-  return (under ? head : '') + img(PICS[id][i]) + (under ? '' : head) +
+  return (id === 'sideHair' ? sideTop() : '') + (under ? head : '') + img(PICS[id][i]) + (under ? '' : head) +
     (id === 'body' && showShirt(worn) ? SHIRT[i - 2] : '') +
     (id === 'body' && dottedArms(worn) ? DOTTED_SHOULDERS[i % 2] : '');
 }
