@@ -718,7 +718,12 @@ function onBlackHair(a) {
   const id = [side && 'sideHair', 'fringe', 'backHair'].find(id => id && worn[id] !== undefined);
   return id ? worn[id] >= ART[id].length * 2 / 3 : worn.face === 5; // 5 is the black hijab
 }
-const accessoryPicture = (a, i) => PLAIN_BLACK[i] && (!onBlackHair(a) || (isEarring(i) && darkSkin(worn.face))) ? PLAIN_BLACK[i] : PICS.accessories[i];
+// The dithered hair clips (the ones with black stars and hearts) get white lines all over on black hair.
+const ON_BLACK = ART.accessories.map((s, i) =>
+  ACCESSORIES[i].name.endsWith('hair clips') && s.includes('url(#d)') && s.includes('fill="#000"')
+    ? uri(s.replaceAll('stroke="#000"', 'stroke="#fff"')) : null);
+const accessoryPicture = (a, i) => PLAIN_BLACK[i] && (!onBlackHair(a) || (isEarring(i) && darkSkin(worn.face))) ? PLAIN_BLACK[i]
+  : ON_BLACK[i] && onBlackHair(a) ? ON_BLACK[i] : PICS.accessories[i];
 
 function character() {
   return LAYERS.map(id => accessoriesAt(id) + layerPicture(id) +
