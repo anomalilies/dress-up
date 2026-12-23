@@ -687,7 +687,7 @@ const dottedSleeves = w => (w.tops >= 28 && w.tops % 28 >= 14) || (w.dresses >= 
 const $ = id => document.getElementById(id);
 const hijab = () => HIJAB_FACES.includes(worn.face);
 const isEarring = i => ACCESSORIES[i].name.includes('earring');
-const hijabBlocks = i => isEarring(i) || ACCESSORIES[i].name.includes('headband');
+const hijabBlocks = i => isEarring(i) || /headband|hat/.test(ACCESSORIES[i].name);
 const sex = () => worn.body === undefined ? null : worn.body % 2;
 let worn = { ...DEFAULT }, tab = DEFAULT_TAB, drag = null;
 
@@ -847,7 +847,7 @@ function toggle(i) {
 
 // Matching skin and hair shade, bare arms, glasses 1 roll in 4, other accessories left as chosen.
 // One colour for all the accessories in a roll. Headphones don't share with anything on the head,
-// and hijabs get no headbands, side bows or earrings. A hat takes the place of
+// and hijabs get no hats, headbands, side bows or earrings. A hat takes the place of
 // anything else on top of the head.
 function randomAccessories(covered) {
   const rand = n => Math.random() * n | 0;
@@ -865,7 +865,7 @@ function randomAccessories(covered) {
   if (chance(0.25)) out.push(pick('glasses'));
   const headphones = chance(0.1);
   if (headphones) out.push(pick('headphones'));
-  else if (chance(0.15)) out.push(pick('hat', rand(2)));
+  else if (!covered && chance(0.15)) out.push(pick('hat', rand(2)));
   else {
     if (!covered && chance(0.25)) out.push(pick(chance(0.5) ? 'headband' : 'frill headband'));
     if (chance(0.3)) out.push(...leftRight(covered || chance(0.6) ? 'bow' : 'side bow'));
