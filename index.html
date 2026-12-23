@@ -20,6 +20,7 @@ section{position:absolute;top:64px;height:833px;background:#fff;border-radius:18
 #random{position:absolute;left:16px;top:16px;width:63px;height:52px;padding:0;border:0;background:none;z-index:1}
 #random svg{width:100%;height:100%}
 #random:active{transform:scale(.94)}
+#clock[hidden]{display:none}
 #clock{position:absolute;left:87px;top:16px;min-width:96px;height:52px;border:3px solid #ff7dbc;border-radius:12px;color:#ff7dbc;display:flex;align-items:center;justify-content:center;gap:2px}
 #clock .label{--k:1.5}
 #clock.low{background:#ff7dbc;color:#fff}
@@ -1034,6 +1035,9 @@ function randomise() {
 /* ---------- Turn timer ---------- */
 
 // Starts with the first choice, then prints and clears the booth when it runs out.
+// The public website (anomalili.es) saves a PNG instead of printing and has no countdown.
+// The booth is anomalili.es/dev, or this file opened straight from the computer.
+const WEB = location.protocol.startsWith('http') && !/^\/dev(\/|$)/.test(location.pathname);
 const TIME_LIMIT = 5 * 60; // seconds
 let deadline = null, printing = false;
 
@@ -1058,7 +1062,7 @@ function showTime(s) {
   $('clock').classList.toggle('low', s <= 30);
 }
 showTime(TIME_LIMIT);
-function startClock() { deadline ??= Date.now() + TIME_LIMIT * 1000; }
+function startClock() { if (!WEB) deadline ??= Date.now() + TIME_LIMIT * 1000; }
 function stopClock() { deadline = null; showTime(TIME_LIMIT); }
 setInterval(() => {
   if (!deadline) return;
@@ -1088,6 +1092,34 @@ async function printAndClear() {
   print();
   reset(); // ready for the next person
   setTimeout(() => { printing = false; $('print').disabled = false; }, 5000);
+}
+
+/* ---------- Download (website only) ---------- */
+
+// Same layout as the 4x6in print, at 300 dpi.
+async function download() {
+  const box = document.createElement('div');
+  box.innerHTML = character();
+  const parts = [...box.querySelectorAll('img')], logo = new Image();
+  logo.src = PRINT_LOGO;
+  await Promise.all([logo, ...parts].map(i => i.decode()));
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200; canvas.height = 1800;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 1200, 1800);
+  for (const part of parts) {
+    const k = +(part.style.transform.match(/scaleX\((.+)\)/)?.[1] ?? 1); // the width slider
+    c.drawImage(part, 600 - 555 * k, 45, 1110 * k, 1332);
+  }
+  const w = 354 * logo.naturalWidth / logo.naturalHeight;
+  c.drawImage(logo, 600 - w / 2, 1401, w, 354);
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'bongus-and-borb.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  });
 }
 
 /* ---------- Touch, mouse and keyboard ---------- */
@@ -1132,7 +1164,12 @@ $('tiles').onclick = e => { const b = e.target.closest('button'); if (b && e.det
 
 $('random').onclick = randomise;
 $('reset').onclick = reset;
-$('print').onclick = printAndClear;
+$('print').onclick = WEB ? download : printAndClear;
+if (WEB) {
+  $('clock').hidden = true;
+  $('print').setAttribute('aria-label', 'download');
+  $('print').innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>';
+}
 addEventListener('contextmenu', e => e.preventDefault());
 
 function fit() { $('app').style.setProperty('--s', Math.min(innerWidth / 1440, innerHeight / 960)); }
