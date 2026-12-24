@@ -951,13 +951,11 @@ const LR = {
 };
 const lettering = l => `<span class="label" style="--w:${l.w}px;--h:${l.h}px;--m:url(${l.u})"></span>`;
 
-// The arm tiles are grouped by sleeve, with that group's heart hands last. Each group starts a new
-// row: bare, long sleeved, dithered sleeves, baggy, dithered baggy.
+// The arm tiles are grouped by sleeve, with that group's heart hands last. In order: bare, long sleeved, dithered sleeves, baggy, dithered baggy.
 const run = (from, n) => Array.from({ length: n }, (_, k) => from + k);
 const ARM_GROUPS = [[0, HEART], [8, HEART + 2], [16, HEART + 4], [24, HEART + 6], [32, HEART + 8]]
   .map(([first, heart]) => [...run(first, 8), ...(heart === undefined ? [] : run(heart, 2))]);
 const tileOrder = () => tab === 'arms' ? ARM_GROUPS.flat() : run(0, PICS[tab].length);
-const newRow = i => tab === 'arms' && ARM_GROUPS.some(g => g[0] === i) ? ' style="grid-column-start:1"' : '';
 
 function draw() {
   if (hijab()) {
@@ -973,7 +971,7 @@ function draw() {
   const off = HAIR.includes(tab) && hijab() ? 'disabled' : '';
   const blocked = i => off || (tab === 'accessories' && ((hijab() && hijabBlocks(i)) || clashes(i)) ? 'disabled' : '');
   $('tiles').innerHTML = tileOrder().map(i => !fits(tab, i) ? '' :
-    `<button data-i="${i}"${newRow(i)} aria-label="${tab} ${i + 1}" class="${isWorn(i) ? 'on' : ''}" ${blocked(i)}>${thumb(i)}${tab === 'accessories' && /^(left|right)/.test(ACCESSORIES[i].name) ? `<span class="lr">${lettering(LR[ACCESSORIES[i].name[0]])}</span>` : ''}</button>`).join('');
+    `<button data-i="${i}" aria-label="${tab} ${i + 1}" class="${isWorn(i) ? 'on' : ''}" ${blocked(i)}>${thumb(i)}${tab === 'accessories' && /^(left|right)/.test(ACCESSORIES[i].name) ? `<span class="lr">${lettering(LR[ACCESSORIES[i].name[0]])}</span>` : ''}</button>`).join('');
 }
 
 /* ---------- Choosing ---------- */
