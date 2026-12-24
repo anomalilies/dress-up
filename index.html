@@ -1082,6 +1082,8 @@ function randomise() {
     socks: ART.socks.length ? maybe(0.5, () => any('socks')) : undefined,
     shoes: any('shoes'), accessories,
   };
+  // black shoes: any socks are plain black (8-10) or black and white stripes (3)
+  if (next.shoes >= 6 && next.socks !== undefined) next.socks = [3, 8, 9, 10][rand(4)];
   worn = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined));
   draw();
 }
