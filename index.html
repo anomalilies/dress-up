@@ -1130,8 +1130,14 @@ setInterval(() => {
 
 /* ---------- Printing and restart ---------- */
 
+// Back to a fresh player: stopped clock and blank character.
 function reset() {
   stopClock();
+  restart();
+}
+
+// The restart button: clears the design only, so the clock keeps running.
+function restart() {
   if (drag) { drag.ghost.remove(); drag = null; }
   worn = { ...DEFAULT };
   tab = DEFAULT_TAB;
@@ -1240,7 +1246,7 @@ addEventListener('pointercancel', endDrag);
 $('tiles').onclick = e => { const b = e.target.closest('button'); if (b && e.detail === 0) toggle(+b.dataset.i); }; // keyboard
 
 $('random').onclick = randomise;
-$('reset').onclick = reset;
+$('reset').onclick = restart;
 $('print').onclick = WEB ? download : printAndClear;
 if (WEB) {
   $('clock').hidden = true;
