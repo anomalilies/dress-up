@@ -1081,6 +1081,9 @@ function randomise() {
   };
   // the last shoes (black strap): any socks are plain black (8-10) or black and white stripes (3)
   if (next.shoes === 8 && next.socks !== undefined) next.socks = [3, 8, 9, 10][rand(4)];
+  // no eyepatch with fringes 10 and 11 (any shade), which already cover an eye; a hijab has no fringe
+  if (!HIJAB_FACES.includes(face) && [9, 10].includes(next.fringe % (ART.fringe.length / 3)))
+    next.accessories = accessories.filter(i => ACCESSORIES[i].name !== 'eyepatch');
   worn = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined));
   draw();
 }
